@@ -271,7 +271,7 @@ int DoTask(void)
   if (ym_state & Y_PENDING) {
     ym_state &= ~Y_PENDING;
     ym_state |= Y_SUSPENDED;
-  } else if (sp->ops!=&dataBlockSym || sp->value.db->ops!=&debugOps) {
+  } else if (sp>spBottom && (sp->ops!=&dataBlockSym || sp->value.db->ops!=&debugOps)) {
     /* actually, something is terribly wrong if this is not *main* */
     Drop(1);
   }
@@ -1663,7 +1663,7 @@ YError(const char *msg)
     if (!no_abort) p_abort();
     return;
   }
-  yImpossible++;  /* zeroed only by GetNextLine and after CatchScan */
+  yImpossible++;  /* zeroed by YpNextLine, y_pending_stdin, CatchScan */
 
   if (!caughtTask && CatchScan(msg, category)) {
     /* resume at catch PC if this error has been caught --

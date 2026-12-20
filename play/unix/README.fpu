@@ -160,3 +160,34 @@ divide by zero generates SIGFPE, but only on 32-bit platforms.
 An additional headache is that libm does not generate SIGFPE on
 overflow.  An alternative library libmx is available, but requires a
 matherr function.
+
+APPLE M1/MACOS [P. Celliers, LLNL]
+----------------------------------
+
+Added new FPU flag:  FPU_APPLE_ARM64
+
+Setting the floating-point hardware to trap floating-point exceptions
+on APPLE silicon machines causes SIGILL to be raised rather than
+SIGFPE.  This was tested by setting each of the three mask bits
+FE_INVALID, FE_OVERFLOW and FE_DIVBYZERO individually and verifying
+that these cases were trapped.  In all cases the result was SIGILL.
+The workaround is to install the SIGILL handler with SA_SIGINFO and
+treat the SIGILL as SIGFPE, but only if the Exception Syndrome
+Register (ESR) saved in the signal context (uc_mcontext->__es.__esr)
+has exception class EC = 0x2C (bits 31:26), "trapped floating-point
+exception from AArch64".  When ISS bit 23 (TFV) is set, ESR bits 0-7
+identify which exception occurred (bit 0 invalid, 1 divide-by-zero, 2
+overflow, 3 underflow, 4 inexact, 7 input denormal); see
+u_sigill_is_fpe() in fpuset.c.  Any other SIGILL is reported as an
+illegal instruction.  Note that checking the FPSR status flags (e.g.
+with fetestexcept) does NOT work: when an exception is trapped, the
+cumulative flag in FPSR is not set, so it reads as zero inside the
+handler.  Also note that si_code is ILL_ILLTRP for both floating point
+traps and for some genuine illegal instructions, so it is not a
+reliable test either.
+
+The apple silicon platform also works with FPU_IGNORE because it does
+have a working fenv.h implementation, so floating point exceptions can
+also be detected by the p_softfpe() function in play/any/psoftfpe.c.
+
+See also: https://developer.apple.com/forums/thread/689159

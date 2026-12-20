@@ -28,6 +28,12 @@ static void u_sigint(int sig);
 static void u_sigalrm(int sig);
 static void u_sigany(int sig);
 
+#if defined(FPU_APPLE_ARM64)
+/* apple arm64 delivers trapped floating point exceptions as SIGILL */
+extern int u_sigill_is_fpe(void *uctx);  /* in fpuset.c */
+static void u_sigill(int sig, siginfo_t *info, void *uctx);
+#endif
+
 static int u_sigdbg = 0xffff;
 
 void
@@ -47,7 +53,19 @@ p_handler(void (*on_exception)(int signal, char *errmsg))
 #else
 # define MY_SIGBUS 0
 #endif
+#if defined(FPU_APPLE_ARM64)
+  if (u_sigdbg&16) {
+    /* need SA_SIGINFO to get the context, which holds the ESR register
+     * that distinguishes floating point traps from other SIGILLs */
+    struct sigaction sa;
+    sa.sa_sigaction = &u_sigill;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = SA_SIGINFO;
+    sigaction(SIGILL, &sa, (struct sigaction *)0);
+  }
+#else
   if (u_sigdbg&16) signal(SIGILL, &u_sigany);
+#endif
   if (u_sigdbg&32) signal(SIGPIPE, &u_sigany);  /* not ANSI C */
 }
 
@@ -63,6 +81,26 @@ u_sigany(int sig)
   signal(sig, &u_sigany);
   p_abort();
 }
+
+#if defined(FPU_APPLE_ARM64)
+/* Apple macos arm64 (apple silicon machines) delivers trapped floating
+   point exceptions as SIGILL, not SIGFPE.  Treat the SIGILL as SIGFPE,
+   for consistency with other platforms, only if the exception syndrome
+   register in the signal context confirms a floating point trap.
+   Any other SIGILL (e.g.- a genuine illegal instruction) is reported as
+   such. */
+static void
+u_sigill(int sig, siginfo_t *info, void *uctx)
+{
+  if (u_sigill_is_fpe(uctx)) {
+    u_sigfpe(SIGFPE);
+  } else {
+    /* not u_sigany, which would replace this handler using signal() */
+    p_signalling = PSIG_ILL;
+    p_abort();
+  }
+}
+#endif
 
 void
 u_sigfpe(int sig)

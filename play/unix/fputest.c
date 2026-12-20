@@ -44,6 +44,24 @@ main(int argc, char *argv[])
   /* signal *ought* to be enough to get SIGFPE delivered
    * -- but it never is -- see README.fpu */
   signal(SIGFPE, &u_sigfpe);
+  
+#if defined(FPU_APPLE_ARM64)
+  /* Hack for APPLE ARM64: setting the FPE exception mask does trap
+     the FP exceptions, but the exeption raises SIGILL instead of
+     SIGFPE. Is this an OS bug or intended behavior? Not sure.
+     Workaround is to raise SIGFPE from SIGILL handler.
+
+     see also: https://developer.apple.com/forums/thread/689159
+  */
+  {
+    extern void u_sigill(int sig, siginfo_t *info, void *uctx);
+    struct sigaction sa;
+    sa.sa_sigaction = &u_sigill;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = SA_SIGINFO;
+    sigaction(SIGILL, &sa, (struct sigaction *)0);
+  }
+#endif
 
   /* need to make sure that loop index i actually decrements
    * despite interrupt */
@@ -97,6 +115,22 @@ u_sigfpe(int sig)
   }
   exit(1);
 }
+
+#if defined(FPU_APPLE_ARM64)
+/* APPLE ARM64 hack: treat SIGILL as SIGFPE, but only if the exception
+ * syndrome register confirms a trapped floating point exception */
+void
+u_sigill(int sig, siginfo_t *info, void *uctx)
+{
+  if (sig==SIGILL) {
+    if (u_sigill_is_fpe(uctx)) u_sigfpe(SIGFPE);
+    puts("SIGILL is not a floating point exception");
+  } else {
+    puts("u_sigill called, but with bad parameter");
+  }
+  exit(1);
+}
+#endif
 
 int
 decrement(int *ip)

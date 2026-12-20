@@ -108,6 +108,44 @@ else
 fi
 echo "NO_EXP10=$NO_EXP10" >>../Make.cfg
 
+# C99 requires fmod(x,0) and fmod(inf,y) to raise FE_INVALID, so that
+# yorick can trap x%0. for real x.  The Apple libm fmod (macOS, arm64
+# and x86_64) returns NaN without raising FE_INVALID, so the exception
+# is lost.  The test program must run, not just compile; if it cannot
+# be compiled or run (e.g.- no fenv.h, or cross compiling), assume fmod
+# is correct.  See RMOD in ops2.c.
+cat >cfg.c <<EOF
+#include <math.h>
+#include <fenv.h>
+int main(int argc, char *argv[])
+{
+  volatile double x=5.0, z=0.0, inf=HUGE_VAL;
+  volatile double r1, r2;
+  int ok;
+  feclearexcept(FE_ALL_EXCEPT);
+  r1 = fmod(x, z);
+  ok = (fetestexcept(FE_INVALID) != 0);
+  feclearexcept(FE_ALL_EXCEPT);
+  r2 = fmod(inf, x);
+  ok = ok && (fetestexcept(FE_INVALID) != 0);
+  /* exit status 1 means NaN results but no FE_INVALID */
+  return ok? 0 : ((r1!=r1) && (r2!=r2))? 1 : 2;
+}
+EOF
+FMOD_NO_INVALID=""
+if $CC $COPTIONS -o cfg cfg.c $LDOPTIONS $LOWLIBS >cfg.01 2>&1; then
+  ./cfg >/dev/null 2>&1
+  if test $? -eq 1; then
+    echo "libm fmod does not raise FE_INVALID, will work around"
+    FMOD_NO_INVALID="-DFMOD_NO_INVALID"
+  else
+    echo "libm fmod raises FE_INVALID properly"
+  fi
+else
+  echo "cannot test fmod for FE_INVALID (no fenv.h?), assuming fmod ok"
+fi
+echo "FMOD_NO_INVALID=$FMOD_NO_INVALID" >>../Make.cfg
+
 if test -z "$FC" && make echofc >/dev/null 2>&1; then
   FC=`cat cfg.tmp`
   if test -z "$FC"; then FC=g77; fi

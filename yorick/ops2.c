@@ -124,7 +124,42 @@ extern void *BuildResult1(Operand *l, Operand *r);
 extern void *BuildResult0(Operand *l, Operand *r, StructDef *base);
 
 extern double fmod(double, double);  /* required for real % operands */
+#ifndef FMOD_NO_INVALID
 #define RMOD(x,y) fmod((x),(y))
+#else
+/* FMOD_NO_INVALID is set by yconfig.sh when the libm fmod returns NaN
+ * for fmod(x,0) or fmod(inf,y) WITHOUT raising FE_INVALID.
+ *
+ * C99 Annex F (F.9.7.1) requires FE_INVALID in these cases, and an
+ * implementation which declares (math_errhandling & MATH_ERREXCEPT), as
+ * Apple's does, promises to report such domain errors by raising the
+ * floating point exception.  The Apple libm fmod (macOS, both arm64 and
+ * x86_64) breaks that promise: it returns a constant NaN without doing
+ * any floating point operation, so the hardware never sees an invalid
+ * operation, and x%0. silently produces NaN instead of SIGFPE.
+ *
+ * The workaround raises FE_INVALID explicitly before calling fmod.  When
+ * the trap is enabled (play/unix/fpuset.c), feraiseexcept delivers the
+ * SIGFPE (SIGILL on apple arm64, see play/unix/handler.c); with
+ * FPU_IGNORE it sets the flag which p_softfpe checks.  The result value
+ * is unchanged.  The added cost is two quiet tests (neither y==0.0 nor
+ * isinf raises an exception, even for NaN operands), negligible beside
+ * the cost of fmod itself.
+ *
+ * If Apple repairs fmod, yconfig.sh will stop setting FMOD_NO_INVALID;
+ * and if it were set anyway, FE_INVALID would just be raised twice.
+ */
+#include <math.h>
+#include <fenv.h>
+static double y_fmod(double x, double y);
+static double
+y_fmod(double x, double y)
+{
+  if (y == 0.0 || isinf(x)) feraiseexcept(FE_INVALID);
+  return fmod(x, y);
+}
+#define RMOD(x,y) y_fmod((x),(y))
+#endif
 /* could also use x - y*floor(x/y), which differs for negative arguments */
 
 /* Only one of the power operations is a standard C-library function */

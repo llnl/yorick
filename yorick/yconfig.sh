@@ -76,13 +76,15 @@ if test "$HACK103" = "yes"; then
   NO_HYPOT="-DNO_HYPOT"
 else
 cat >cfg.c <<EOF
+#include <math.h>
 int main(int argc, char *argv[])
 {
   double x=hypot(3.,4.);
   return (x<4.99999)||(x>5.00001);
 }
 EOF
-if $CC $COPTIONS -o cfg cfg.c $LDOPTIONS $LOWLIBS >cfg.00 2>&1; then
+# Force the compiler to call the hypot function in libm (if implemented)
+if $CC -fno-builtin $COPTIONS -o cfg cfg.c $LDOPTIONS $LOWLIBS >cfg.00 2>&1; then
   echo "using hypot found in libm"
   NO_HYPOT=""
 else
@@ -93,13 +95,15 @@ fi
 echo "NO_HYPOT=$NO_HYPOT" >>../Make.cfg
 
 cat >cfg.c <<EOF
+#include <math.h>
 int main(int argc, char *argv[])
 {
   double x=exp10(3.);
   return (x<999.999)||(x>1000.001);
 }
 EOF
-if $CC $COPTIONS -o cfg cfg.c $LDOPTIONS $LOWLIBS >cfg.00 2>&1; then
+# Force the compiler to call the exp10 function in libm (if implemented)
+if $CC -fno-builtin $COPTIONS -o cfg cfg.c $LDOPTIONS $LOWLIBS >cfg.00 2>&1; then
   echo "using exp10 found in libm"
   NO_EXP10=""
 else

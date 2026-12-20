@@ -18,7 +18,7 @@ libplay: $(OBJS)
 	$(RANLIB) ../libplay.a
 	touch $@
 
-EXE_FILES=numfmt test2d hashtest
+EXE_FILES=numfmt$(EXE_SFX) test2d$(EXE_SFX) hashtest$(EXE_SFX)
 clean::
 	rm -f *~ '#'* *.o *.a main.c core* *.core a.out $(EXE_FILES) libplay
 

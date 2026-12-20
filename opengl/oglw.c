@@ -75,9 +75,9 @@ p_glcreate(p_win *parent, int width, int height, int x, int y, void *ctx)
                         x, y, width, height, parent->w, 0,
                         wc_app_instance, 0);
     if (!hw) return 0;
-    SetWindowLong(hw, GWL_USERDATA, (LONG)w);
+    SetWindowLongPtr(hw, GWLP_USERDATA, (LONG_PTR) w);
     /* idea -- subclass the window to pass events to parent */
-    SetWindowLong(hw, GWL_WNDPROC, (LONG)w_glsubclass);
+    SetWindowLongPtr(hw, GWLP_WNDPROC, (LONG_PTR) w_glsubclass);
     ShowWindow(hw, SW_SHOWNA);
     dc = GetDC(hw);
   }
@@ -197,7 +197,7 @@ p_glcurrent(p_glwin *w)
 static LRESULT CALLBACK
 w_glsubclass(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
-  p_glwin *pgl = (p_glwin *)GetWindowLong(hwnd, GWL_USERDATA);
+  p_glwin *pgl = (p_glwin *)GetWindowLongPtr(hwnd, GWLP_USERDATA);
   if (pgl && pgl->w==hwnd) {
     switch (msg) {
     case WM_PAINT:

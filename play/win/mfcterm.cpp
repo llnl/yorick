@@ -16,6 +16,7 @@
 #include <afxole.h>
 
 #include <malloc.h>
+#include <atlconv.h>
 
 #ifdef _DEBUG
 #define new DEBUG_NEW

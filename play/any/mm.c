@@ -23,8 +23,8 @@ void *(*p_malloc)(size_t)= &p__malloc;
 void  (*p_free)(void *)=   &p__free;
 void *(*p_realloc)(void *, size_t)= &p__realloc;
 
-static void *p__mmfail(unsigned long n);
-void *(*p_mmfail)(unsigned long n)= &p__mmfail;
+static void *p__mmfail(size_t n);
+void *(*p_mmfail)(size_t n)= &p__mmfail;
 
 long p_nallocs = 0;
 long p_nfrees = 0;
@@ -61,7 +61,7 @@ p__realloc(void *p, size_t n)
 
 /* ARGSUSED */
 static void *
-p__mmfail(unsigned long n)
+p__mmfail(size_t n)
 {
   return 0;
 }

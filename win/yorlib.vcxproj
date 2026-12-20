@@ -1,5 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -31,37 +31,40 @@
     <SccLocalPath />
     <Keyword>MFCProj</Keyword>
     <ProjectGuid>{2F49CAF3-77E1-4F1C-A1D5-3C7B0192DAF7}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Template|Win32'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Template|x64'" Label="Configuration">
-    <ConfigurationType>Application</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>NotSet</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
-    <UseOfMfc>Dynamic</UseOfMfc>
-    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>NotSet</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>NotSet</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
-    <PlatformToolset>v120</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <UseOfMfc>false</UseOfMfc>
     <CharacterSet>NotSet</CharacterSet>
   </PropertyGroup>
@@ -92,39 +95,45 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>.\..\Debug\</OutDir>
-    <IntDir>.\..\Debug\</IntDir>
+    <OutDir>$(SolutionDir)\..\$(Platform)-$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(SolutionDir)\..\$(Platform)-$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>.\..\Release\</OutDir>
-    <IntDir>.\..\Release\</IntDir>
+    <OutDir>$(SolutionDir)\..\$(Platform)-$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)\..\$(Platform)-$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Template|x64'">
+    <OutDir>$(SolutionDir)\..\$(Platform)-$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <InlineFunctionExpansion>Default</InlineFunctionExpansion>
-      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
       <Optimization>Disabled</Optimization>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <WarningLevel>Level3</WarningLevel>
       <MinimalRebuild>false</MinimalRebuild>
-      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <AdditionalIncludeDirectories>..\play;..\yorick;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\Debug\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\Debug\yorlib.pch</PrecompiledHeaderOutputFile>
-      <ObjectFileName>.\..\Debug\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\Debug\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
-      <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>
+      </AdditionalOptions>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <ResourceCompile>
       <Culture>0x0409</Culture>
@@ -132,11 +141,9 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\Debug\yorlib.bsc</OutputFile>
     </Bscmake>
     <Lib>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\Debug\yorlib.lib</OutputFile>
     </Lib>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -150,11 +157,11 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <AdditionalIncludeDirectories>..\play;..\yorick;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>_DEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\Debug\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\Debug\yorlib.pch</PrecompiledHeaderOutputFile>
-      <ObjectFileName>.\..\Debug\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\Debug\</ProgramDataBaseFileName>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <ProgramDataBaseFileName>$(IntDir)$(ProjectName).pdb</ProgramDataBaseFileName>
+      <AdditionalOptions>
+      </AdditionalOptions>
     </ClCompile>
     <ResourceCompile>
       <Culture>0x0409</Culture>
@@ -162,11 +169,9 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\Debug\yorlib.bsc</OutputFile>
     </Bscmake>
     <Lib>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\Debug\yorlib.lib</OutputFile>
     </Lib>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -180,11 +185,9 @@
       <WarningLevel>Level3</WarningLevel>
       <AdditionalIncludeDirectories>..\play;..\yorick;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\Release\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\Release\yorlib.pch</PrecompiledHeaderOutputFile>
-      <ObjectFileName>.\..\Release\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\Release\</ProgramDataBaseFileName>
-      <AdditionalOptions>/FS %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>
+      </AdditionalOptions>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
     <ResourceCompile>
       <Culture>0x0409</Culture>
@@ -192,11 +195,9 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\Release\yorlib.bsc</OutputFile>
     </Bscmake>
     <Lib>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\Release\yorlib.lib</OutputFile>
     </Lib>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -210,10 +211,11 @@
       <WarningLevel>Level3</WarningLevel>
       <AdditionalIncludeDirectories>..\play;..\yorick;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;WIN32;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AssemblerListingLocation>.\..\Release\</AssemblerListingLocation>
-      <PrecompiledHeaderOutputFile>.\..\Release\yorlib.pch</PrecompiledHeaderOutputFile>
-      <ObjectFileName>.\..\Release\</ObjectFileName>
-      <ProgramDataBaseFileName>.\..\Release\</ProgramDataBaseFileName>
+      <ProgramDataBaseFileName>$(IntDir)$(ProjectName).pdb</ProgramDataBaseFileName>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <AdditionalOptions>
+      </AdditionalOptions>
+      <OmitFramePointers>false</OmitFramePointers>
     </ClCompile>
     <ResourceCompile>
       <Culture>0x0409</Culture>
@@ -221,16 +223,30 @@
     </ResourceCompile>
     <Bscmake>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\Release\yorlib.bsc</OutputFile>
     </Bscmake>
     <Lib>
       <SuppressStartupBanner>true</SuppressStartupBanner>
-      <OutputFile>.\..\Release\yorlib.lib</OutputFile>
     </Lib>
+    <Link>
+      <AdditionalDependencies>ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Template|Win32'">
     <ClCompile>
       <PreprocessorDefinitions>WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>
+      </AdditionalOptions>
+      <AdditionalIncludeDirectories>..\play;..\yorick;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Template|x64'">
+    <ClCompile>
+      <ProgramDataBaseFileName>$(IntDir)$(ProjectName).pdb</ProgramDataBaseFileName>
+      <AdditionalOptions>
+      </AdditionalOptions>
+      <AdditionalIncludeDirectories>..\play;..\yorick;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -294,7 +310,10 @@
     <ClCompile Include="..\yorick\ops.c" />
     <ClCompile Include="..\yorick\ops0.c" />
     <ClCompile Include="..\yorick\ops1.c" />
-    <ClCompile Include="..\yorick\ops2.c" />
+    <ClCompile Include="..\yorick\ops2.c">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Disabled</Optimization>
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Disabled</Optimization>
+    </ClCompile>
     <ClCompile Include="..\yorick\ops3.c" />
     <ClCompile Include="..\yorick\opsv.c" />
     <ClCompile Include="..\yorick\oxy.c" />
@@ -328,7 +347,34 @@
     </ClCompile>
     <ClCompile Include="yinit.c" />
     <ClCompile Include="ywrap.c" />
+    <ClCompile Include="ywrap_drat.c" />
+    <ClCompile Include="ywrap_hex.c" />
   </ItemGroup>
+    <ItemGroup>
+      <CustomBuild Include="..\yorick\prmtyp.h">
+	<Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+	  $(OutDir)\numfmt numfmt.h
+	  move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h
+	</Command>
+	<Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+	  $(OutDir)\numfmt numfmt.h
+	  move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h
+	</Command>
+	<Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(InputDir)prmtyp.h;%(Outputs)</Outputs>
+	<Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(InputDir)prmtyp.h;%(Outputs)</Outputs>
+	<Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+	  $(OutDir)\numfmt numfmt.h
+	  move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h
+	</Command>
+	<Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+	  $(OutDir)\numfmt numfmt.h
+	  move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h
+	</Command>
+	<Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(InputDir)prmtyp.h;%(Outputs)</Outputs>
+	<Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(InputDir)prmtyp.h;%(Outputs)</Outputs>
+      </CustomBuild>
+    </ItemGroup>
+
   <ItemGroup>
     <ClInclude Include="..\matrix\cblasy.h" />
     <ClInclude Include="..\matrix\dg.h" />
@@ -336,23 +382,30 @@
     <ClInclude Include="..\regexp\yregexp.h" />
     <ClInclude Include="..\yorick\bcast.h" />
     <CustomBuild Include="..\yorick\binio.h">
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(OutDir)numfmt numfmt.h
-move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h </Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(OutDir)numfmt numfmt.h
-move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h </Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+	$(OutDir)\numfmt numfmt.h
+	move /y numfmt.h %(RootDir)%(Directory)\prmtyp.h
+      </Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+	$(OutDir)\numfmt numfmt.h
+	move /y numfmt.h %(RootDir)%(Directory)\prmtyp.h
+      </Command>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(InputDir)prmtyp.h;%(Outputs)</Outputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(InputDir)prmtyp.h;%(Outputs)</Outputs>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(OutDir)numfmt numfmt.h
-move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h </Command>
-      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)numfmt numfmt.h
-move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h </Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+	$(OutDir)\numfmt numfmt.h
+	move /y numfmt.h %(RootDir)%(Directory)\prmtyp.h
+      </Command>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+	$(OutDir)\numfmt numfmt.h
+	move /y numfmt.h %(RootDir)%(Directory)\prmtyp.h
+      </Command>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(InputDir)prmtyp.h;%(Outputs)</Outputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(InputDir)prmtyp.h;%(Outputs)</Outputs>
     </CustomBuild>
     <ClInclude Include="..\yorick\defmem.h" />
     <ClInclude Include="..\yorick\hash.h" />
     <ClInclude Include="..\yorick\parse.h" />
-    <ClInclude Include="..\yorick\prmtyp.h" />
     <ClInclude Include="..\yorick\yapi.h" />
     <ClInclude Include="..\yorick\yasync.h" />
     <ClInclude Include="..\yorick\ydata.h" />
@@ -362,26 +415,38 @@ move/y numfmt.h %(RootDir)%(Directory)\prmtyp.h </Command>
     <CustomBuild Include="makeinit.bat">
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectDir)makeinit.bat $(OutDir)</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)makeinit.bat $(OutDir)</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectDir)yinit.c;$(ProjectDir)ywrap.c;%(Outputs)</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)yinit.c;$(ProjectDir)ywrap.c;%(Outputs)</Outputs>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">..\i0\std.i;..\i0\graph.i;..\i0\matrix.i;..\i0\fft.i;..\drat\drat.i;..\hex\hex.i;%(AdditionalInputs)</AdditionalInputs>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">..\i0\std.i;..\i0\graph.i;..\i0\matrix.i;..\i0\fft.i;..\drat\drat.i;..\hex\hex.i;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+	$(ProjectDir)yinit.c;$(ProjectDir)ywrap.c;$(ProjectDir)ywrap_drat.c;$(ProjectDir)ywrap_hex.c;%(Outputs)</Outputs>
+	<Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+	  $(ProjectDir)yinit.c;$(ProjectDir)ywrap.c;$(ProjectDir)ywrap_drat.c;$(ProjectDir)ywrap_hex.c;%(Outputs)</Outputs>
+	  <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+	    ..\i0\std.i;..\i0\graph.i;..\i0\matrix.i;..\i0\fft.i;..\drat\drat.i;..\hex\hex.i;%(AdditionalInputs)</AdditionalInputs>
+	    <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+	      ..\i0\std.i;..\i0\graph.i;..\i0\matrix.i;..\i0\fft.i;..\drat\drat.i;..\hex\hex.i;%(AdditionalInputs)</AdditionalInputs>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)makeinit.bat $(OutDir)</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)makeinit.bat $(OutDir)</Command>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)yinit.c;$(ProjectDir)ywrap.c;%(Outputs)</Outputs>
-      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)yinit.c;$(ProjectDir)ywrap.c;%(Outputs)</Outputs>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">..\i0\std.i;..\i0\graph.i;..\i0\matrix.i;..\i0\fft.i;..\drat\drat.i;..\hex\hex.i;%(AdditionalInputs)</AdditionalInputs>
-      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">..\i0\std.i;..\i0\graph.i;..\i0\matrix.i;..\i0\fft.i;..\drat\drat.i;..\hex\hex.i;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+	$(ProjectDir)yinit.c;$(ProjectDir)ywrap.c;$(ProjectDir)ywrap_drat.c;$(ProjectDir)ywrap_hex.c;%(Outputs)</Outputs>
+	<Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+	  $(ProjectDir)yinit.c;$(ProjectDir)ywrap.c;$(ProjectDir)ywrap_drat.c;$(ProjectDir)ywrap_hex.c;%(Outputs)</Outputs>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+	..\i0\std.i;..\i0\graph.i;..\i0\matrix.i;..\i0\fft.i;..\drat\drat.i;..\hex\hex.i;%(AdditionalInputs)</AdditionalInputs>
+	<AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+	  ..\i0\std.i;..\i0\graph.i;..\i0\matrix.i;..\i0\fft.i;..\drat\drat.i;..\hex\hex.i;%(AdditionalInputs)</AdditionalInputs>
     </CustomBuild>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="codger.vcxproj">
       <Project>{cb340131-1d09-45eb-8a1c-f2803f5309c0}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="gist.vcxproj">
+      <Project>{048bf10f-9d64-45b6-b166-56daa44b336b}</Project>
     </ProjectReference>
     <ProjectReference Include="numfmt.vcxproj">
       <Project>{16ed75f2-791b-490e-9082-0e8d2ffb6c16}</Project>
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="play.vcxproj">
+      <Project>{5a9f0aeb-cdbc-4d61-b878-a43ea4bd8fbc}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

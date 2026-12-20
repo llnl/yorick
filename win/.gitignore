@@ -3,3 +3,11 @@
 *.filters
 *.user
 Backup*/
+
+ywrap*.c
+yinit.c
+
+# Visual studio builds
+.vs/
+x64*/
+Win32*/

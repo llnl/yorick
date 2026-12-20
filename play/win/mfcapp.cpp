@@ -30,7 +30,7 @@ static int (*w_on_launch)(int, char **)= 0;
 
 static void mfc_quit(void);
 static int mfc_quitting = 0;
-static HWND mfc_parent(int width, int height, char *title, int hints);
+static HWND mfc_parent(int width, int height, const char *title, int hints);
 
 static void
 mfc_quit(void)
@@ -263,7 +263,7 @@ mfc_worker::InitInstance()
   w_argv[w_argc++] = mfc_cpy(heap, A2T(w_unixpath(module_name)), len);
   if (cmd_line) {
     LPTSTR c = cmd_line;
-    char delim;
+    WCHAR delim;
     for (;;) {
       while (c[0]==' ' || c[0]=='\t' || c[0]=='\r' || c[0]=='\n') c++;
       delim = c[0];
@@ -415,14 +415,14 @@ protected:
 };
 
 struct w_parent_args {
-  char *title;
+  const char *title;
   int width, height, hints;
   HWND handle;
 };
 static void mfc_window(struct w_parent_args *args);
 
 static HWND
-mfc_parent(int width, int height, char *title, int hints)
+mfc_parent(int width, int height, const char *title, int hints)
 {
   if (mfc_showing) {
     struct w_parent_args args;
@@ -536,7 +536,7 @@ void
 mfc_child::OnMDIActivate(BOOL activate, CWnd* aw, CWnd* dw)
 {
   if (child) {
-    p_win *pw = child? (p_win *)GetWindowLong(child, GWL_USERDATA) : 0;
+    p_win *pw = child? (p_win *)GetWindowLongPtr(child, GWLP_USERDATA) : 0;
     if (pw && activate && pw->palette) pw->s->active = pw;
   }
   CMDIChildWnd::OnMDIActivate(activate, aw, dw);

@@ -17,7 +17,7 @@ extern "C" {
 extern void w_initialize(HINSTANCE i, HWND w,  void (*wquit)(void),
                          int (*wstdinit)(void(**)(char*,long),
                                          void(**)(char*,long)),
-                         HWND (*wparent)(int, int, char *, int));
+                         HWND (*wparent)(int, int, const char *, int));
 extern int w_on_quit(void);
 
 extern void w_caught(void);
@@ -50,7 +50,7 @@ extern int w_nwins;  /* count of graphics windows */
 
 extern HINSTANCE w_app_instance;
 extern HWND w_main_window;
-extern HWND (*w_parent)(int width, int height, char *title, int hints);
+extern HWND (*w_parent)(int width, int height, const char *title, int hints);
 extern LRESULT CALLBACK w_winproc(HWND hwnd, UINT uMsg,
                                   WPARAM wParam, LPARAM lParam);
 

@@ -31,8 +31,13 @@ cyg_app(int (*on_launch)(int, char **),
         HINSTANCE me, LPSTR cmd_line, int show0)
 {
   HMODULE hm = me;
-  HWND hw = CreateWindow(w_win_class, "dummy main wnd", 0,
+#ifdef _MSC_VER
+  HWND hw = CreateWindow(w_win_class, L"dummy main window", 0,
                         CW_USEDEFAULT, 0, 1, 1, 0, 0, hm, 0);
+#else /* MINGW */
+  HWND hw = CreateWindow(w_win_class, "dummy main window", 0,
+                        CW_USEDEFAULT, 0, 1, 1, 0, 0, hm, 0);
+#endif
 
   w_initialize(hm, hw, cyg_quit, 0, 0);
 
@@ -86,7 +91,8 @@ w_get_cmds(LPSTR cmd_line)
 {
   HANDLE heap = GetProcessHeap();
   char module_name[1028];
-  DWORD len = GetModuleFileName(w_app_instance, module_name, 1024);
+  /* Retrieves full path of the EXE */
+  DWORD len = GetModuleFileNameA(w_app_instance, module_name, 1024);
   module_name[len] = '\0';
   w_argc = 0;
   w_argv = (char**)HeapAlloc(heap, HEAP_GENERATE_EXCEPTIONS, sizeof(char *)*9);
@@ -94,7 +100,8 @@ w_get_cmds(LPSTR cmd_line)
   if (cmd_line) {
     char *c = cmd_line;
     char delim;
-    for (;;) {
+    int j;
+    for (j=0;;j++) {
       while (c[0]==' ' || c[0]=='\t' || c[0]=='\r' || c[0]=='\n') c++;
       delim = c[0];
       if (!delim) break;
@@ -113,6 +120,9 @@ w_get_cmds(LPSTR cmd_line)
           w_argv = (char **)HeapReAlloc(heap, HEAP_GENERATE_EXCEPTIONS,
                                        w_argv, sizeof(char *)*(2*w_argc+1));
         w_argv[w_argc++] = w_str_cpy(heap, cmd_line, c - cmd_line);
+	if (j == 0) w_argc--; /* Discard first token in the cmd_line
+                                 string (executable name), absolute
+                                 exe path already present. */
       } else {
         w_no_mdi = 1;
       }

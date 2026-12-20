@@ -11,8 +11,8 @@
 #ifndef PLUGIN_H
 #define PLUGIN_H
 
-# if !defined(_WIN32) && !defined(__CYGWIN__)
-/* non-MSWindows platforms have more sophistocated dynamic linkers */
+# if !defined(_WIN32) && !defined(__CYGWIN__) && !defined(__MINGW32__)
+/* non-MSWindows platforms have more sophisticated dynamic linkers */
 #define PLUG_EXPORT extern
 #define PLUG_IMPORT extern
 # else
@@ -46,4 +46,31 @@
 # endif
 #endif
 
+/*
+   Additional platform dependence:
+   
+   p_handle_t abstracts the data type of graphics windows handles.  On
+   WIN64 its type is pointer to void which requires 64-bit "unsigned
+   long long" (LLP64 data model) different from all other
+   platforms. p_handle_t is referenced in gist/xbasic.c,
+   gist/xbasic.h, yorick/graph.c, play/play.h and play/win/pwin.c.
+   
+   Could use size_t for p_handle_t but then would need to include
+   <stdlib.h> in play/play.h or in play/plugin.h (this file). Since
+   <stdlib.h> is a platform-dependent header file its inclusion would
+   violate the platform independence philosophy articulated in
+   play/README.
+
+   Only the lower 32-bits of a WIN64 handle are significant. See:
+   https://learn.microsoft.com/en-us/windows/win32/winprog64/interprocess-communication
+*/
+# if defined(_WIN32) /* windows */
+#   if defined(_WIN64)
+typedef unsigned long long p_handle_t; /* 64-bit windows */
+#   else
+typedef unsigned long p_handle_t; /* 32-bit windows */
+#   endif
+# else  /* non-windows (unix, linux, macos etc), and also CYGWIN */
+typedef unsigned long p_handle_t;
+# endif
 #endif

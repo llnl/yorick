@@ -27,7 +27,7 @@ func dirname(path)
    SEE ALSO: basename
  */
 {
-  path = strtrim(path, 2, blank="/");
+  path = strtrim(path_normalize(path), 2, blank="/ ");
   dos = strglob("[A-Za-z]:", path);  /* DOS drive letter */
   root = !strlen(path);
   list = strfind("/", path, back=1)(2:1:-1,..);
@@ -61,7 +61,7 @@ func basename(path)
    SEE ALSO: dirname
  */
 {
-  path = strtrim(path, 2, blank="/");
+  path = strtrim(path_normalize(path), 2, blank="/ ");
   list = max(strfind("/", path, back=1)(2:1:-1,..), 0);
   list(2,..) = strlen(path);
   path = strpart(path, list);
@@ -72,16 +72,22 @@ func basename(path)
 
 func pathform(list, delim=)
 /* DOCUMENT path = pathform(list)
-     combine a LIST (that is, an array) of strings into a single colon
+     combine a LIST (that is, an array) of strings into a single
      delimited path.  For example,
-       pathform(["one","two","three"]) --> "one:two:three"
-     The delim= keyword can be used to specify an alternative separator
-     for the components of the path, delim=":" is the default.
+       pathform(["one","two","three"])
+             --> "one:two:three"
+       pathform(["c:/users/one","d:/apps/two"]
+             --> "c:/users/one;d:/apps/two" (on windows)
+     The delim= keyword can be used to specify an alternative
+     delimiter for the components of the path, delim=Y_OSPATH_DELIM is
+     the default.
 
-   SEE ALSO: pathsplit, set_path, get_path, plug_dir
- */
+   SEE ALSO:
+    pathsplit, set_path, get_path, plug_dir,
+    split_path, Y_OSPATH_DELIM
+*/
 {
-  if (is_void(delim)) delim = ":";
+  if (is_void(delim)) delim = Y_OSPATH_DELIM;
   if (numberof(list) <= 1) return numberof(list)? list(1) : "";
   d = array(string, dimsof(list));
   d(1:numberof(list)-1) = delim;
@@ -89,40 +95,53 @@ func pathform(list, delim=)
 }
 
 func pathsplit(path, delim=)
-/* DOCUMENT list = pathsplit(path)
-     split a colon delimited PATH into a list of strings.  For example,
+/* DOCUMENT list = pathsplit(path, delim=)
+     Split a delimited PATH into a list of strings assuming either ":"
+     or ";" delimiters.  For example,
        pathsplit("one:two:three") --> ["one","two","three"]
-     The delim= keyword can be used to specify an alternative separator
-     for the components of the path, delim=":" is the default.
+       pathsplit("c:/one:d:/two") --> ["c:/one","d:/two"]
+       pathsplit("c:/one;z:/four") --> ["c:/one","z:/four"]
+     For a delimiter different from ":" or ";" the delim= keyword
+     can be used to specify an alternative; for most situations
+     it is recommended not to set the delim= keyword, e.g. for
+     paths returned by get_path() or get_env("PATH").
 
-   SEE ALSO: pathform, set_path, get_path, plug_dir
+   KEYWORDS:
+     delim= specify a delimiter different from ":" or ";"
+
+   SEE ALSO:
+     pathform, set_path, get_path, plug_dir, split_path
  */
 {
-  if (is_void(delim)) delim = ":";
-  path = path(1);
-  i = strfind(delim, path, n=1024);
-  i = i(1:min(where(i<0))-1);  /* blow up if more than 1023 items */
-  if (numberof(i) <= 1) return [path];
-  path = strpart(path, grow([0],i));
-  if (delim == ":") {
-    /* msdos drive letter repair */
-    list = where(strlen(path) == 1);
-    if (numberof(list)) {
-      if (list(0) == numberof(path)) {
-        if (numberof(list) < 2) return path;
-        list = list(1:-1);
-      }
-      i = strcase(0, path(list));
-      list = list(where((i>="a") & (i<="z")));
+  if (!is_void(delim)) {
+    path = path(1);
+    i = strfind(delim, path, n=1024);
+    i = i(1:min(where(i<0))-1);  /* blow up if more than 1023 items */
+    if (numberof(i) <= 1) return [path];
+    path = strpart(path, grow([0],i));
+    if (delim == ":") {
+      /* msdos drive letter repair */
+      list = where(strlen(path) == 1);
       if (numberof(list)) {
-        path(list+1) = path(list) + ":" + path(list+1);
-        mask = array(1n, numberof(path));
-        mask(list) = 0;
-        path = path(where(mask));
+        if (list(0) == numberof(path)) {
+          if (numberof(list) < 2) return path;
+          list = list(1:-1);
+        }
+        i = strcase(0, path(list));
+        list = list(where((i>="a") & (i<="z")));
+        if (numberof(list)) {
+          path(list+1) = path(list) + ":" + path(list+1);
+          mask = array(1n, numberof(path));
+          mask(list) = 0;
+          path = path(where(mask));
+        }
       }
     }
+    return anyof((p=(strlen(path)>0))) ? path(where(p)) : [];
+  } else {
+    /* Yorick's split_path handles ":" and ";" delimiters */
+    return split_path(path);
   }
-  return path;
 }
 
 func add_y_home(y_home,y_site) {
@@ -237,37 +256,124 @@ func get_user_sys_path(path, &user_path, &sys_path) {
   }
 }
 
-func find_in_path(filename,takefirst=,path=) {
-/* DOCUMENT find_in_path(filename,takefirst=,path=)
-     returns the full path (including filename) where filename has been found.
+func find_in_path(filename,p,takefirst=,path=,recurse=)
+/* DOCUMENT find_in_path(filename,takefirst=,path=,recurse=)
+       -or- find_in_path(filename,path,takefirst=,recurse=)
+
+     Return or display the full paths (including filename) where
+     filename has been found.
 
      Rules:
-      - If filename has not been found, [] is returned
+      - If filename has not been found, [] is returned (nothing displayed)
       - if filename has been found at several locations, a string vector
         with all locations is returned (unless takefirst is set, see below)
 
      If takefirst=1, will return when the first occurence of filename is
       found (returns a string scalar).
-     If path= is set, it will be used instead of the default yorick path as
-      returned by get_path(). Note that path must use the same syntax as
-      the result of get_path(), i.e. a single string with ":" delimiters
-      between the directories (and entries MUST end with a "/"), e.g.:
-      path="/usr/local/share/yao/:/home/frigaut/Yorick/"
 
-   SEE ALSO: get_path, dirname, basename
- */
-  local lpath,valid;
+     If a path is not provided the default is Yorick's path for *.i files
+     provided by get_path().
 
-  findpath = get_path();
-  if (path!=[]) findpath=path;
+     A search path can be provided in the second argument or with the
+      path= keyword (not both). The path can be constructed with ":"
+      or ";" delimiters, e.g.
+          path="/usr/local/share/yao:/home/frigaut/Yorick".
+      The ":" delimiters also work with windows-style C:/xxx path
+      elements, e.g. "c:/path/a:d:/path/b:z:/path/e" such as is
+      delivered by get_path() on windows.
 
-  lpath = pathsplit(findpath,delim=":");
-  valid = array(0,numberof(lpath));
+     Path elements that start with "~", "$", "../" or "./" and relative
+     path elements are expanded to generate absolute paths.
 
+     Called as a subroutine writes out the path strings, each on a
+     separate line.
+
+     Subdirectories of path elements can be searched recursively to
+     depth N by setting the keyword recurse=N.  Maximum recursion
+     depth allowed is recurse=3.
+
+     EXAMPLES:
+       > find_in_path("demo2.i")
+       > find_in_path("python",get_env("PATH"))
+       > find_in_path("python.exe", "$PATH")
+       > find_in_path, "myapp", path="~/bin:~/.local/bin"
+       > find_in_path, "python.exe", "~/anaconda3", recurse=2
+       > find_in_path, "zdata.bin", "//server/share/data"
+
+     KEYWORDS:
+       takefirst=
+       path=      alternate way to specify the search path
+       recurse=   depth of search into subdirectories for each
+                  path element; maximum depth of 3 allowed
+
+     SEE ALSO:
+       get_path, dirname, basename, pathform, filepath,
+       Y_OSPATH_DELIM, split_path
+*/
+{
+  local lpath,valid,res;
+
+  /* Allow at most 3 levels of recursion */
+  if (!is_void(recurse) && recurse > 3)
+    error, "Maximum allowed depth of recursion is 3";
+
+  if (is_void(p)) {
+    findpath = is_void(path) ? get_path() : path;
+  } else if (strlen(p)) {
+    if (!is_void(path))
+      error, "Specify path in second argument or with path= keyword, not both";
+    findpath= p;
+  } else return; /* No valid path given (null string?) */
+
+  /* Apply split_path twice in case path element expansion results in
+     additional path elements */
+  lpath = split_path(filepath(split_path(findpath)));
+
+  res=[];
   for (i=1;i<=numberof(lpath);i++) {
-    if (open(lpath(i)+filename,"r",1)) valid(i)=1;
-    if (takefirst&&valid(i)) return lpath(i)+filename;
+    fpath= path_normalize(lpath(i)+"/"+filename);
+    if (open(fpath,"r",1)) res=_(res, fpath);
+    if (takefirst&&numberof(res)) {
+      /* takefirst means we're done */
+      if (am_subroutine()) {write, res(1); return;}
+      else return res(1);
+    }
+    /* Search subdirectories if recurse > 0 */
+    if (!is_void(recurse) && recurse > 0) {
+      lsdir, lpath(i), subd;
+      if (numberof(subd) > 1) {
+        spath= (lpath(i)+"/"+_(subd(1:-1)+":", subd(0)))(sum);
+      } else if (numberof(subd) > 0) {
+        spath= lpath(i)+"/"+subd(1);
+      } else spath= [];
+      /* reduce the recursion depth by 1 for the next pass */
+      recurse1= recurse > 1 ? recurse - 1 : [];
+      res= numberof(spath) ? _(res, find_in_path(filename, spath, recurse= recurse1)) : res;
+    }
   }
-  if (noneof(valid)) return;
-  return lpath(where(valid))+filename;
+  if (!numberof(res)) return; /* Nothing found */
+  if (am_subroutine()) {
+    if (numberof(res) > 1) res(1:-1)+="\n";
+    write, res;
+  } else return res;
+}
+
+func path_normalize(path)
+/* DOCUMENT path_normalize(path)
+   Normalize path string[s]: convert '\\' to '/' and remove multiple
+   adjacent '/' separators. Allow "//" at beginning of windows paths.
+*/
+{
+  if (!allof(strlen(path)))
+    error, "One or more zero-length path strings (BUG?)";
+  /* The CYGWIN version of Yorick's filepath does not convert "\\" to
+     "/" because CYGWIN is compiled as a POSIX application using
+     play/unix rather than play/win. */
+  if ((cygw = strfind("cygwin",Y_PLATFORM,case=0)(2)>0))
+    while ((r= strfind("\\",path))(2) > 0) path = streplace(path, r, "/");
+  p = filepath(path);
+  /* Remove multiple slashes except for leading "//" on windows */
+  off= Y_OSTYPE == "windows" || cygw ? 1 : 0;
+  while ((r= strfind("//",p,off))(2) > 0) p = streplace(p, r, "/");
+  return p;
 }

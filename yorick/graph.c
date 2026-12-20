@@ -27,7 +27,7 @@ static int my_rgb_read(Engine *eng, GpColor *rgb, long *nx, long *ny);
 #  endif
 # endif
 # define RGB_READER g_rgb_read
-extern unsigned long gx_parent;
+extern p_handle_t gx_parent;
 #endif
 #ifdef NO_MOUSE
 # ifndef DISPLAY_ZOOM_FACTOR
@@ -1999,7 +1999,7 @@ void Y_window(int nArgs)
   }
   if (YNotNil(keySymbols[11])) {
     extern int gx_xloc, gx_yloc;
-    gx_parent = (unsigned long)YGetInteger(keySymbols[11]);
+    gx_parent = (p_handle_t)YGetInteger(keySymbols[11]);
     gx_xloc = gx_yloc = 0;
     if (YNotNil(keySymbols[12]))
       gx_xloc = (int)YGetInteger(keySymbols[12]);

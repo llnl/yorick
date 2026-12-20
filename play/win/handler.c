@@ -119,6 +119,8 @@ sigint_main(LPVOID lp)
 
 #if defined(_X86_)
 # define PC_NAME Eip
+#elif defined(_WIN64) && (defined(__X86_64__) || defined(_M_X64))
+# define PC_NAME Rip
 #elif defined(_MIPS_)
 # define PC_NAME Fir
 #elif defined(_ALPHA_)
@@ -140,7 +142,11 @@ w_interrupt(void)
     CONTEXT ctx;
     ctx.ContextFlags = CONTEXT_CONTROL;
     GetThreadContext(w_worker, &ctx);
-    ctx.PC_NAME = (DWORD)p_abort;
+#if defined(_WIN64)
+    ctx.PC_NAME = (DWORD64) p_abort;
+#else
+    ctx.PC_NAME = (DWORD) p_abort;
+#endif
     SetThreadContext(w_worker, &ctx);
     p_signalling = PSIG_INT;
     ResumeThread(w_worker);

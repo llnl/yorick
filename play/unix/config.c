@@ -87,7 +87,8 @@ MAIN_DECLARE {
 #ifdef TEST_PLUG
 /* check settings of: PLUG_LIBDL PLUG_HPUX PLUG_MACOSX */
 /* also check that udltest.c can call function in main executable */
-extern int testcall(int check);
+#include "../plugin.h"
+PLUG_EXPORT int testcall(int check);
 int testcall(int check) {
   return (check == 13579);
 }

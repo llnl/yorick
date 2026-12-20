@@ -1416,7 +1416,7 @@ int gx100width = 600;
 int gx75height = 450;
 int gx100height = 600;
 
-unsigned long gx_parent = 0;
+p_handle_t gx_parent = 0;
 int gx_xloc=0, gx_yloc=0;
 
 int gist_private_map = 0;

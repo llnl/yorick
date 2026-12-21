@@ -472,6 +472,11 @@ y_pending_stdin(void)
 {
   int flag;
   if (y_lhead) {
+    /* A keyboard line has come in: tell YError, as YpNextLine does for
+     * include files.  Otherwise yImpossible counts every error since the
+     * last include-file line, and the 10th error at the prompt reports
+     * "YError looping" and quits. */
+    yImpossible = 0;
     do {
       flag = yp_chk_hash(0, yp_continue, y_lhead->line);
       flag = yp_parse_keybd((flag&1)? 0 : y_lhead->line, !yp_continue);

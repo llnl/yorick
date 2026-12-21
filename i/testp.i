@@ -1904,6 +1904,7 @@ write, format= "End of Yorick parser test, %d goofs\n", goofs;
 
 #include "teststr.i"
 #include "testoxy.i"
+#include "testerr.i"
 
 if (!skip_testb) {
   require, "testb.i";

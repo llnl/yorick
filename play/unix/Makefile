@@ -21,7 +21,7 @@ libplay: $(OBJS)
 config:
 	CC="$(CC)" CFLAGS="$(Y_CFLAGS)" LDFLAGS="$(Y_LDFLAGS)" MATHLIB="$(MATHLIB)" ./config.sh
 
-CLEANUP_LIST=cfg* config.0* fputest core* *.core a.out udltest.??*
+CLEANUP_LIST=cfg* config.0* fputest.??* core* *.core a.out udltest.??*
 clean::
 	rm -f *~ '#'* *.o *.a $(CLEANUP_LIST) libplay
 
@@ -39,6 +39,7 @@ files.o: config.h ../pstdio.h ../pstdlib.h playu.h files.c $(PLUGEXT)
 fpuset.o: config.h playu.h fpuset.c $(PLUGEXT)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(D_FPUSET) -c fpuset.c
 handler.o: config.h ../play.h playu.h ../pstdlib.h $(PLUGEXT)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(D_FPUSET) -c handler.c
 pathnm.o: config.h ../play.h playu.h ../pstdlib.h pathnm.c $(PLUGEXT)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(D_USERNM) -c pathnm.c
 slinks.o: config.h playu.h ../pstdlib.h ../pstdio.h $(PLUGEXT)
@@ -72,3 +73,6 @@ udltest: config.c udltest.c Makefile
 	$(CC) $(CCSO_OPTS) -DTEST_SHARED -c udltest.c
 	$(CC) $(LDSO_OPTS) -o udltest$(PLUG_SFX) $(PLUG_DEF) udltest.o
 	./cfg
+
+fputest: fputest.c fpuset.c Makefile
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDEXE_OPTS) $(D_FPUSET) -o fputest fputest.c $(PLUG_LIB)

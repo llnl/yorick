@@ -265,6 +265,53 @@ u_fpu_setup(int when)
   }
 }
 
+#elif defined(FPU_APPLE_ARM64)
+
+/* Apple fenv.h interface does not have feenableexcept */
+#include <fenv.h>
+void
+u_fpu_setup(int when)
+{
+   fenv_t fpenv;
+   if (when <= 0) {
+     fegetenv(&fpenv);
+     fpenv.__fpcr = fpenv.__fpcr | ((FE_DIVBYZERO | FE_OVERFLOW | FE_INVALID) << 8);
+     fesetenv(&fpenv);
+   }
+}
+
+/* On apple arm64, a trapped floating point exception is delivered as
+ * SIGILL rather than SIGFPE.  To distinguish it from a genuine illegal
+ * instruction, examine the Exception Syndrome Register (ESR) saved in
+ * the signal context.  Note that the FPSR cumulative exception flags
+ * (fetestexcept) are NOT set when the exception is trapped, so they
+ * cannot be used for this purpose.
+ * - ESR bits 31:26 are the exception class (EC); EC 0x2C is
+ *   "trapped floating-point exception taken from AArch64 state"
+ * - for EC 0x2C, ISS bit 23 (TFV) indicates that bits 0-7 are valid,
+ *   in which case they identify the exception(s):
+ *   bit 0 IOF invalid, 1 DZF divide-by-zero, 2 OFF overflow,
+ *   3 UFF underflow, 4 IXF inexact, 7 IDF input denormal
+ * The uctx argument is the third argument of an SA_SIGINFO handler.
+ * Returns 0 if not a floating point exception, otherwise non-zero
+ * (the ISS exception bits if TFV is set, otherwise -1).
+ */
+#include <sys/ucontext.h>
+int
+u_sigill_is_fpe(void *uctx)
+{
+  ucontext_t *uc = uctx;
+  unsigned int esr;
+  if (!uc || !uc->uc_mcontext) return 0;
+  esr = (unsigned int)uc->uc_mcontext->__es.__esr;
+  if (((esr >> 26) & 0x3f) != 0x2c) return 0;
+  if (esr & (1U << 23)) {
+    int bits = (int)(esr & 0x9f);
+    return bits? bits : -1;
+  }
+  return -1;
+}
+
 #elif defined(FPU_GNU_FENV)
 
 /* GCC enhanced C9X fenv.h interface by adding feenableexcept */

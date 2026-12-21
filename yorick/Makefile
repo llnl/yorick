@@ -139,6 +139,7 @@ ops.o: bcast.h $(PSPLAY)   ydata.h binio.h $(HSH)
 ops0.o: $(YDATA_H)
 ops1.o: $(YDATA_H)
 ops2.o: $(YDATA_HP)   $(PSLIB)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(FMOD_NO_INVALID) -o $@ -c ops2.c
 ops3.o: bcast.h $(PSPLAY)   $(YDATA_HP)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(D_USE_SOFTFPE) -o $@ -c ops3.c
 opsv.o: $(YDATA_HP) $(PSLIB) prmtyp.h

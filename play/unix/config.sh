@@ -275,6 +275,10 @@ elif $CC -DFPU_GCC_X86 $args >cfg.08 2>&1; then
 elif $CC -DFPU_MACOSX $args >cfg.08 2>&1; then
   echo "using FPU_MACOSX (SIGFPE delivery)"
   fpedef=-DFPU_MACOSX
+elif $CC -DFPU_APPLE_ARM64 $args $MATHLIB >cfg.08 2>&1; then
+  echo "using FPU_APPLE_ARM64 (SIGFPE delivery)"
+  fpedef=-DFPU_APPLE_ARM64
+  fpelibm=$MATHLIB
 elif $CC -DFPU_GNU_FENV $args $MATHLIB >cfg.08 2>&1; then
   echo "using FPU_GNU_FENV (SIGFPE delivery)"
   fpedef=-DFPU_GNU_FENV

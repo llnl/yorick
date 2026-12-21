@@ -1899,6 +1899,102 @@ if (do_stats) "Q "+print(yorick_stats());
 
 /* ------------------------------------------------------------------------- */
 
+write, "Test integer divide by zero and modulo...";
+
+/* Integer divide or modulo by zero must be a math error (catch category
+   0x01).  On x86 the hardware traps and delivers SIGFPE; on ARM64 the
+   divide instruction silently returns 0, so yorick tests the divisor
+   explicitly (see IntDivideZero in ops2.c).  Either way, the error must
+   be caught by catch(0x01).  Returns 1 if caught as a math error, 2 if
+   caught as some other kind of error, 0 if no error at all.  */
+func divzero_caught(l, r, op)
+{
+  if (catch(-1)) return 2;
+  if (catch(0x01)) return 1;
+  if (op=="/") x= l / r;
+  else x= l % r;
+  return 0;
+}
+
+func divzero_test(op)
+{
+  /* every integer type as numerator, scalar and array, against a zero
+     divisor of every integer type, scalar and array (zero not first) */
+  nums= save(c=char(7), s=short(7), i=7n, l=7,
+             cA=char([7,8]), sA=short([7,8]), iA=[7n,8n], lA=[7,8]);
+  dens= save(c=char(0), s=short(0), i=0n, l=0,
+             cA=char([1,0]), sA=short([1,0]), iA=[1n,0n], lA=[1,0]);
+  nbad= nwrong= 0;  first= "";
+  for (i=1 ; i<=nums(*) ; i++) {
+    for (j=1 ; j<=dens(*) ; j++) {
+      result= divzero_caught(nums(noop(i)), dens(noop(j)), op);
+      if (result!=1) {
+        if (!nbad) first= nums(*,i)+op+dens(*,j);
+        nbad++;
+        if (result==2) nwrong++;
+      }
+    }
+  }
+  if (nbad) {
+    goofs++;
+    write, format="**FAILURE** of integer %s by zero: %d of %d cases not "+
+      "caught as math error (%d other error), first %s\n",
+      op, nbad, nums(*)*dens(*), nwrong, first;
+  }
+}
+divzero_test, "/";
+divzero_test, "%";
+
+/* The integer % operator truncates toward zero (C99): the result has the
+   sign of the numerator and a == (a/b)*b + a%b exactly.  */
+if (anyof([7, -7, 7, -7] % [3, 3, -3, -3] != [1, -1, 1, -1]) ||
+    anyof([7n, -7n, 7n, -7n] % [3n, 3n, -3n, -3n] != [1n, -1n, 1n, -1n]) ||
+    anyof(short([7, -7, 7, -7]) % short([3, 3, -3, -3]) != [1, -1, 1, -1]) ||
+    anyof(char([7, 200, 255]) % char([3, 7, 16]) != [1, 4, 15]) ||
+    (-7)%3 != -1 || 7%(-3) != 1 || (-7n)%3n != -1n || 7%3n != 1) {
+  goofs++;
+  "**FAILURE** of integer % operator, wrong values";
+}
+func modulo_id_test(a, b, name)
+{
+  a= a(,-);  b= b(-,);
+  q= a / b;  m= a % b;
+  if (anyof(q*b + m != a) || anyof(abs(m) >= abs(b)) ||
+      anyof((m!=0) & ((m<0) != (a<0)))) {
+    goofs++;
+    "**FAILURE** of integer % operator, a!=(a/b)*b+a%b for "+name;
+  }
+}
+modulo_id_test, indgen(-20:20), [-7, -3, -1, 1, 3, 7], "long";
+modulo_id_test, int(indgen(-20:20)), int([-7, -3, -1, 1, 3, 7]), "int";
+modulo_id_test, short(indgen(-20:20)), short([-7, -3, -1, 1, 3, 7]), "short";
+modulo_id_test, char(indgen(0:255)), char([1, 3, 7, 16, 255]), "char";
+
+/* The real % operator is C fmod: the result has the sign of the numerator
+   and is exact.  */
+if (anyof([7.5, -7.5, 7.5, -7.5] % [2., 2., -2., -2.] !=
+          [1.5, -1.5, 1.5, -1.5]) ||
+    anyof(float([7.5, -7.5, 7.5, -7.5]) % float([2., 2., -2., -2.]) !=
+          float([1.5, -1.5, 1.5, -1.5])) ||
+    7%2.5 != 2.0 || 7.5%2 != 1.5 || 7.5%2L != 1.5 || (-7.5)%2 != -1.5 ||
+    1.e20%3.0 != 1.0 || 0.0%5.0 != 0.0) {
+  goofs++;
+  "**FAILURE** of real % operator, wrong values";
+}
+
+/* Real modulo by zero is an IEEE invalid operation, like 0.0/0.0, so it
+   should trap where 1.0/0.0 does.  (The macOS fmod fails to raise the
+   exception; see FMOD_NO_INVALID in ops2.c and yconfig.sh.)  This is a
+   warning, not a failure, for the same reason as 1.0/0.0 above.  */
+if (divzero_caught(5.0, 0.0, "%")!=1 || divzero_caught([5.,6.], [2.,0.], "%")!=1)
+  "**WARNING** real % by zero does not trigger SIGFPE";
+
+divzero_caught= divzero_test= modulo_id_test= [];
+
+if (do_stats) "R "+print(yorick_stats());
+
+/* ------------------------------------------------------------------------- */
+
 iS= lS= dS= cA= sA= iA= lA= fA= dA= zA= [];
 write, format= "End of Yorick parser test, %d goofs\n", goofs;
 

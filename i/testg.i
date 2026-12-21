@@ -97,7 +97,8 @@ func do_hollow(animation)
   timer_print, "Yorick interpreter", yorick, "Gist graphics", gist,
     "Yorick+Gist total", yorick+gist;
   write, format="Frames per second (total/gist)=%.3f/%.3f\n",
-    np/(yorick(3)+gist(3)),np/gist(3);
+    (yorick(3)+gist(3)!=0 ? np/(yorick(3)+gist(3)):0.0),
+    (gist(3)!=0.0 ? np/gist(3):0.0); /* avoid crash if zero denominators */
 
   if (animation) animate, 0;
 }
@@ -149,7 +150,8 @@ func do_filled(animation)
   timer_print, "Yorick interpreter", yorick, "Gist graphics", gist,
     "Yorick+Gist total", yorick+gist;
   write, format="Frames per second (total/gist)= %.3f/%.3f\n",
-    np/(yorick(3)+gist(3)),np/gist(3);
+    (yorick(3)+gist(3)!=0 ? np/(yorick(3)+gist(3)):0.0),
+    (gist(3)!=0.0 ? np/gist(3):0.0); /* avoid crash if zero denimonators */
 
   if (animation) animate, 0;
 }

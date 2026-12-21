@@ -63,7 +63,14 @@ p_fopen(const char *unix_name, const char *mode)
      * on the other hand, using _O_BINARY makes fgets fail to remove
      *   the CR and fputs not insert CR
      * (may depend on Windows flavor, this is Win2k */
+
+#if defined(_O_BINARY)
     if (!f->binary) _setmode(f->fd, _O_BINARY);
+#elif defined(O_BINARY)
+    if (!f->binary) _setmode(f->fd, O_BINARY);
+#else
+#  error, O_BINARY and _O_BINARY not defined.
+#endif
   }
   return f;
 }
@@ -148,7 +155,7 @@ static unsigned long
 pv_fread(p_file *file, void *buf, unsigned long nbytes)
 {
   if (file->binary&1) {
-    return _read(file->fd, buf, nbytes);
+    return (unsigned long) _read(file->fd, buf, (unsigned int) nbytes);
   } else {
     return fread(buf, 1, nbytes, file->fp);
   }
@@ -158,7 +165,7 @@ static unsigned long
 pv_fwrite(p_file *file, const void *buf, unsigned long nbytes)
 {
   if (file->binary&1) {
-    return _write(file->fd, buf, nbytes);
+    return (unsigned long) _write(file->fd, buf, (unsigned int) nbytes);
   } else {
     return fwrite(buf, 1, nbytes, file->fp);
   }
@@ -226,5 +233,11 @@ p_rename(const char *unix_old, const char *unix_new)
 char *
 p_native(const char *unix_name)
 {
-  return p_strcpy(w_pathname(unix_name));
+  char *wpath= p_strcpy(w_pathname(unix_name));
+  /* p_native called by YExpandName in yorick/pathfun.c expects
+     directory separator to be '/' not '\\'; convert to '/' separators
+     by calling w_unixpath. */
+  char *upath= p_strcpy(w_unixpath(wpath));
+  p_free(wpath);
+  return upath;
 }

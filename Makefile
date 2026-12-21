@@ -71,6 +71,9 @@ distclean::
 	rm -f *~ '#'* *.o cfg* Make.* ysite.sh? core* *.core a.out
 	rm -f i/*~ i0/*~ i-start/*~ g/*~ extend/*~
 	rm -rf relocate
+	rm -rf Win32-Release Win32-Debug x64-Release x64-Debug
+	rm -rf win/.vs win/x64 win/Win32 win/*.vcxproj.user
+	rm -rf win/ywrap* win/yinit*
 
 siteclean: distclean
 	@rm -f ysite.grp

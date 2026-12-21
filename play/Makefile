@@ -31,3 +31,4 @@ cleantop:
 	rm -f *~ '#'* *.o *.a core* *.core a.out hack*.h playwin.h
 
 distcleantop: cleantop
+	rm -f yplatform.h

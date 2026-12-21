@@ -29,3 +29,7 @@ relocate/
 i0/drat.i
 i0/hex.i
 i/ylmdec.i
+
+# Visual studio builds
+x64*/
+Win32*/

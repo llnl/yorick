@@ -26,6 +26,16 @@ extern char *yVersion;
 #endif
 char *yVersion= Y_VERSION;
 
+#ifdef Y_PLATFORM
+extern char *yPlatform;
+char *yPlatform= Y_PLATFORM;
+#endif
+
+#ifdef Y_OSTYPE
+extern char *yOSType;
+char *yOSType= Y_OSTYPE;
+#endif
+
 #ifndef PATH_SEP
 #define PATH_SEP ":"
 #endif
@@ -73,7 +83,7 @@ extern void (*g_stdout)(const char *);
 
 extern int yBatchMode;  /* may be set with -batch, see std0.c */
 
-static void *y_mmfail(unsigned long n);
+static void *y_mmfail(size_t n);
 static void y_on_keyline(char *msg);
 
 static int get_type(Symbol *s);
@@ -108,11 +118,15 @@ y_on_keyline(char *msg)
 }
 
 static void *
-y_mmfail(unsigned long n)
+y_mmfail(size_t n)
 {
   if (p_signalling) p_abort();
   if (!n) YError("***SEVERE*** memory manager failed during free");
+#if defined(_WIN64)
+  sprintf(p_wkspc.c, "memory manager failed to allocate %lld bytes", n);
+#else
   sprintf(p_wkspc.c, "memory manager failed to allocate %ld bytes", n);
+#endif
   YError(p_wkspc.c);
   return 0;
 }
@@ -311,6 +325,16 @@ Y_set_site(int nArgs)
 
   /* record Y_VERSION in global variable */
   y_set_globvar("Y_VERSION", yVersion, 0);
+
+  #ifdef Y_PLATFORM
+  /* record Y_PLATFORM in global variable */
+  y_set_globvar("Y_PLATFORM", yPlatform, 0);
+  #endif
+
+  #ifdef Y_OSTYPE
+  /* record Y_OSTYPE in global variable */
+  y_set_globvar("Y_OSTYPE", yOSType, 0);
+  #endif
 
   /* record Y_HOME in global variable */
   y_set_globvar("Y_HOME", yHomeDir, 1);

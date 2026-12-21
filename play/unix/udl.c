@@ -21,7 +21,11 @@
 #if defined(PLUG_LIBDL)
 
 #ifndef PLUG_SUFFIX
+#if defined(__CYGWIN__)
+# define PLUG_SUFFIX ".dll"
+#else
 # define PLUG_SUFFIX ".so"
+#endif
 #endif
 
 #ifndef PLUG_HEADER

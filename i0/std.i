@@ -430,7 +430,7 @@ func split_path(path)
   if (numberof(path) > 1) path = sum(";"+path);
   path = strchar(path);
   list = where(path == ';');
-  if (numberof(list)) path(list) = '\0';
+  if (numberof(list)) path(list) = ':';
   list = where(path == ':');
   if (numberof(list)) {
     for (i=j=1 ; j<=numberof(list) ; ++j) {
@@ -444,7 +444,7 @@ func split_path(path)
     list = list(where(list));
     if (numberof(list)) path(list) = '\0';
   }
-  return strchar(path);
+  return anyof((p=(path=strchar(path))!=string(0))) ? path(where(p)):[];
 }
 
 /*= SECTION(advanced) performance and interface optimizations ==============*/
@@ -831,6 +831,16 @@ Y_BUILTIN = 14;
 Y_STRUCTDEF = 15;
 Y_STREAM = 16;
 Y_OPAQUE = 17;
+
+local Y_OSTYPE, Y_PLATFORM, Y_OSPATH_DELIM;
+/* DOCUMENT Y_OSTYPE
+            Y_PLATFORM
+            Y_OSPATH_DELIM
+  Y_OSTYPE:       host operating system: "windows" or "posix"
+  Y_PLATFORM:     architecture and compiler used
+  Y_OSPATH_DELIM: native PATH string delimiter (either ";" or ":")
+ */
+Y_OSPATH_DELIM = Y_OSTYPE == "windows" ? ";" : ":";
 
 extern am_subroutine;
 /* DOCUMENT am_subroutine()
@@ -2752,8 +2762,8 @@ extern filepath;
 /* DOCUMENT filepath(file);
      Return full path name of file(s).  Argument FILE can be either an open
      binary/text file or an array of file names (in the latter case tilde
-     expansion is performed and the result will have the same shape as the
-     input).
+     expansion, environment variable expansion or relative path expansion
+     is performed and the result will have the same shape as the input).
 
    SEE ALSO: cd, lsdir, mkdir, open.
 */
@@ -5429,8 +5439,9 @@ func process_argv(msg)
         file(i) = command_line(list);
         mask(list) = 1;
       }
-      /* push onto stack in reverse order, to include in given order */
-      for (i=n ; i>=1 ; --i) include, file(i);
+      /* push onto stack in reverse order, to include in given
+         order. Don't parse until autoloads have beeen processed */
+      for (i=n ; i>=1 ; --i) include, file(i), -1;
     }
     if (j) mask(0) = 1;
     command_line= command_line(where(!mask));
@@ -5441,9 +5452,10 @@ func process_argv(msg)
   if (noneof(mask)) {
     if (is_void(msg)) {
       v = Y_VERSION;
+      p = Y_PLATFORM;
       msg = [
 " Copyright (c) 2005.  The Regents of the University of California.",
-" All rights reserved.  Yorick "+v+" ready.  For help type 'help'"];
+" All rights reserved. Yorick "+v+" ready ["+p+"]. For help type 'help'"];
     }
     write, msg, format="%s\n";
   } else if (numberof(command_line)) {

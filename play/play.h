@@ -139,7 +139,7 @@ PLUG_API void p_winloc(p_win *w, int *x, int *y);
 PLUG_API p_win *p_window(p_scr *s, int width, int height, const char *title,
                          p_col_t bg, int hints, void *ctx);
 PLUG_API p_win *p_subwindow(p_scr *s, int width, int height,
-                            unsigned long parent_id, int x, int y,
+                            p_handle_t parent_id, int x, int y,
                             p_col_t bg, int hints, void *ctx);
 PLUG_API p_win *p_menu(p_scr *s, int width, int height, int x, int y,
                        p_col_t bg, void *ctx);

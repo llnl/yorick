@@ -493,14 +493,14 @@ void Y__init_drat(int nArgs)
 /*--------------------------------------------------------------------------*/
 /* Define opaque mesh object DratMesh as a foreign Yorick data type.  */
 
-extern PromoteOp PromXX;
-extern UnaryOp ToAnyX, NegateX, ComplementX, NotX, TrueX;
-extern BinaryOp AddX, SubtractX, MultiplyX, DivideX, ModuloX, PowerX;
-extern BinaryOp EqualX, NotEqualX, GreaterX, GreaterEQX;
-extern BinaryOp ShiftLX, ShiftRX, OrX, AndX, XorX;
-extern BinaryOp AssignX, MatMultX;
-extern UnaryOp EvalX, SetupX, PrintX;
-extern MemberOp GetMemberX;
+PLUG_API PromoteOp PromXX;
+PLUG_API UnaryOp ToAnyX, NegateX, ComplementX, NotX, TrueX;
+PLUG_API BinaryOp AddX, SubtractX, MultiplyX, DivideX, ModuloX, PowerX;
+PLUG_API BinaryOp EqualX, NotEqualX, GreaterX, GreaterEQX;
+PLUG_API BinaryOp ShiftLX, ShiftRX, OrX, AndX, XorX;
+PLUG_API BinaryOp AssignX, MatMultX;
+PLUG_API UnaryOp EvalX, SetupX, PrintX;
+PLUG_API MemberOp GetMemberX;
 
 static UnaryOp PrintDM;
 

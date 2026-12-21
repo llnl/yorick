@@ -495,7 +495,11 @@ func eps(name, pdf=)
   return name+".eps";
 }
 /* -dSAFER option should be present (see above) and must be last */
-if (is_void(EPSGS_CMD)) EPSGS_CMD= "gs -q -dNOPAUSE -dBATCH -dSAFER";
+if (is_void(EPSGS_CMD)) {
+  /*  On WINDOWS need GSWIN64C to be defined in PATH */
+  EPSGS_CMD = Y_OSTYPE == "windows" ? "gswin64c" : "gs";
+  EPSGS_CMD += " -q -dNOPAUSE -dBATCH -dSAFER";
+ }
 
 func pdf(name)
 /* DOCUMENT pdf, name
@@ -531,7 +535,11 @@ func pdf(name)
   /* first run ghostscript to produce an eps translated to (0,0) */
   psname = eps(name+".pdf", pdf=1);
   /* second run ghostscript to produce the cropped pdf */
-  gscmd = EPSGS_CMD+" -sDEVICE=pdfwrite -sOutputFile=\"%s\" \"%s\"";
+  /* PMC: Some of Yorick's symbol outputs are not rendered accurately
+     by modern versions of ghostscript, e.g. !m (latex \mu) is
+     rendered as the "proportional" symbol (like latex \propto).
+     Remedy is -dPDFA option */
+  gscmd = EPSGS_CMD+" -sDEVICE=pdfwrite -dPDFA -sOutputFile=\"%s\" \"%s\"";
   system, swrite(format=gscmd, name+".pdf", psname);
   remove, psname;
 }
@@ -555,7 +563,7 @@ func pdf_finish(n)
   if (!psname || strpart(psname, -2:0)!=".ps")
     error, "pdf_finish only works with postscipt hcp files";
   name = strpart(psname, 1:-3) + ".pdf";
-  gscmd = EPSGS_CMD+" -sDEVICE=pdfwrite -sOutputFile=\"%s\" \"%s\"";
+  gscmd = EPSGS_CMD+" -sDEVICE=pdfwrite -dPDFA -sOutputFile=\"%s\" \"%s\"";
   system, swrite(format=gscmd, name, psname);
   remove, psname;
   return name;

@@ -341,7 +341,7 @@ p_wincount(p_scr *s)
 LRESULT CALLBACK
 w_winproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
-  p_win *pw = (p_win *)GetWindowLong(hwnd, GWL_USERDATA);
+  p_win *pw = (p_win *)GetWindowLongPtr(hwnd, GWLP_USERDATA);
   if (pw && pw->w==hwnd) {
     int button = 0;
 
@@ -414,7 +414,7 @@ w_winproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
       }
       if (won_destroy && pw->ctx) won_destroy(pw->ctx);
       pw->ctx = 0;
-      SetWindowLong(hwnd, GWL_USERDATA, (LONG)0);
+      SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR) 0);
       if (pw->ancestor) {
         hwnd = pw->ancestor;
         pw->ancestor = 0;
@@ -567,7 +567,7 @@ w_winproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     pw = cs? cs->lpCreateParams : 0;
     if (pw) {
       HDC dc = GetDC(hwnd);
-      SetWindowLong(hwnd, GWL_USERDATA, (LONG)pw);
+      SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR) pw);
       pw->w = hwnd;
       pw->dc = dc;
       SetBkColor(dc, w_color(pw, pw->bg));

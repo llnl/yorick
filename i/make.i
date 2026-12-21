@@ -383,7 +383,14 @@ func make_subst(&line)
     if (!numberof(pkgs)) pkgs = "";
     else pkgs = strpart(sum(pkgs+" "), 1:-1);
     exename = get_argv()(1);
-    if (strglob("*.EXE", exename)) strcase,0, exename;
+    /*  [Windows/CYGWIN] enforce EXE suffix in exename. Under CYGWIN
+        get_argv()(1) drops the .EXE suffix, but is needed for
+        constructing working {plugname}.def file. */
+    mcfg=rdfile(open(Y_HOME+"/Make.cfg"));
+    wexe=where(strglob("EXE_SFX=*",mcfg));
+    exesfx = is_array(wexe) ? strpart(mcfg(wexe)(1),9:) : [];
+    if (exesfx && !strglob("*"+exesfx,exename,case=0)) exename+=exesfx;
+    if (strglob("*.EXE", exename)) strcase, 0, exename;
     line(j) = "Y_MAKEDIR=" + make_despace(strpart(Y_HOME,1:-1));
     line(i) = "Y_EXE=" + make_despace(exename);
     line(k) = "Y_EXE_PKGS=" + pkgs;

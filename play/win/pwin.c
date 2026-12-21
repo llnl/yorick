@@ -32,7 +32,7 @@ p_cursor(p_win *w, int cursor)
 }
 
 p_win *p_subwindow(p_scr *s, int width, int height,
-                   unsigned long parent_id, int x, int y,
+                   p_handle_t parent_id, int x, int y,
                    p_col_t bg, int hints, void *ctx)
 {
   p_win *pw = w_pwin(ctx, s, 0, 0, bg);

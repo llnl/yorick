@@ -1,0 +1,36 @@
+# Make.cfg built by configure script on Sun Jul 16 18:00:41 PDT 2023
+# MINGW64_NT-10.0-19045 TOBA-PC 3.4.7.x86_64 2023-06-18 15:42 UTC x86_64 Msys
+# This cfg file enables plug-ins compiled with MINGW toolchains to be created
+# for the MSVC-compiled yorick.exe
+SHELL=/bin/sh
+RANLIB=ranlib
+AR=ar
+PLAY_DIRS=win
+PLAY_INCS=-I../win
+PLAY_CFG=../win
+Y_MAIN_C=win/cygmain.c
+YWIN_LIB=yorapi.def
+YWIN_DEF=$(PKG_DEF)
+EXE_SFX=.exe
+CC=cc
+Y_CFLAGS=
+Y_LDFLAGS=
+COPT_DEFAULT=-O
+Y_PLATFORM=i686-msvc-win32
+Y_OSTYPE=windows
+MATHLIB=-lm
+DEFAULT_TGT=dll
+DISTRIB_TGT=$(DEFAULT_TGT)
+PLUG_UDL=-DPLUG_WDL
+PLUG_SHARED=-shared
+PLUG_SFX=.dll
+X11LIB=-lgdi32 -luser32 -lws2_32
+Y_VERSION=2.2.04x
+Y_SITE=relocate
+Y_HOME=relocate
+Y_BINDIR=$(Y_EXE_HOME)/bin
+Y_CFG_SITE=relocate
+Y_CFG_HOME=relocate
+NO_HYPOT=-DNO_HYPOT
+NO_EXP10=-DNO_EXP10
+FORTRAN_LINKAGE=-Df_linkage_

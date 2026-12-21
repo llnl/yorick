@@ -57,7 +57,7 @@ PLUG_API int gx75height, gx100height;  /* defaults are 450 and 600 pixels */
 #define PixelsPerNDC(dpi) ((dpi)/ONE_INCH)
 
 /* hack for p_subwindow communication */
-PLUG_API unsigned long gx_parent;
+PLUG_API p_handle_t gx_parent;
 PLUG_API int gx_xloc, gx_yloc;
 
 /* Engine which currently has mouse focus. */

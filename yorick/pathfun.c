@@ -37,7 +37,7 @@ YGetHOME(void)
 {
   char *hnm = Ygetenv("HOME");
   if (hnm && hnm[0]) {
-    yHOME = p_strcpy(hnm);
+    yHOME = p_native(hnm);
     YNameToHead(&yHOME);
   } else {
     yHOME = p_strcpy(ySiteDir);
@@ -50,12 +50,15 @@ YGetHOME(void)
 char *
 YExpandName(const char *name)
 {
-  char *path, *head = 0, *tail0 = 0;
-  char *tail = (char *)name;  /* I promise not to write to the original... */
+  char *path, *head = 0, *tail0 = 0, *tail00 = 0;
   int freeHead = 0;
   int nRemove = 0;   /* count number of leading ..s */
 
   if (!name) return 0;
+  /* Call p_native to convert windows '\\' to '/'; some of the
+     functionality below ("~" expansion and env. variable expansion)
+     is duplicated in p_native. */
+  char *tail = tail00 = p_native((char *)name);
 
   /* try to take care of simple environment variable in first position */
   if (tail[0]=='$') {
@@ -125,6 +128,7 @@ YExpandName(const char *name)
   path = p_strncat(head, tail, 0);
   if (freeHead) p_free(head);
   if (tail0) p_free(tail0);
+  if (tail00) p_free(tail00); /* p_native call at beginning */
   return path;
 }
 
@@ -170,8 +174,8 @@ int
 YIsAbsolute(const char *name)
 {
   if (name[0]==DIR_SEP || name[0]=='~') return 1;
-  /* handle MS Windows a:/blahblah */
-  if (name[0] && name[1]==':' && name[2]==DIR_SEP &&
+  /* handle MS Windows a:/blahblah or a:\blahblah */
+  if (name[0] && name[1]==':' && (name[2]==DIR_SEP || name[2]=='\\') &&
       ((name[0]>='A' && name[0]<='Z') || (name[0]>='a' && name[0]<='z')))
     return 1;
   /* handle MS Windows \\server\path */

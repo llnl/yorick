@@ -8,21 +8,20 @@
  * Read the accompanying LICENSE file for details.
  */
 
+#include "../plugin.h"
 #if defined(TEST_SHARED)
 
 /* main() that dlopens this is TEST_DL branch of config.c */
-extern void fun(int x);
-extern int dat[2];
+PLUG_EXPORT void fun(int x);
+PLUG_EXPORT int dat[2];
 int dat[2] = { -1, -2 };
 void fun(int x) {
-  extern int testcall(int);
+  PLUG_IMPORT int testcall(int);
   if (dat[0]>0 && testcall(x)) {
     dat[1] = dat[0];
     dat[0] = x;
   }
 }
-
-
 
 #else
 
@@ -33,7 +32,11 @@ void fun(int x) {
 #if defined(PLUG_LIBDL)
 
 #ifndef PLUG_SUFFIX
+#if defined(__CYGWIN__)
+# define PLUG_SUFFIX ".dll"
+#else
 # define PLUG_SUFFIX ".so"
+#endif
 #endif
 
 #ifndef PLUG_HEADER

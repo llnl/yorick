@@ -15,7 +15,7 @@ int (*w_stdinit)(void(**)(char*,long), void(**)(char*,long))= 0;
 int w_no_mdi = 0;
 
 static void (*w_on_stdin)(char *input_line)= 0;
-static void w_formout(char *line, void (*func)(char *, long));
+static void w_formout(const char *line, void (*func)(char *, long));
 
 static void (*w_stdout)(char *line, long len)= 0;
 static void (*w_stderr)(char *line, long len)= 0;

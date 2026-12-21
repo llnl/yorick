@@ -10,11 +10,15 @@
 
 #include <windows.h>
 
-int WINAPI
-WinMain(HINSTANCE me, HINSTANCE prev, LPSTR cmd_line, int show0)
+extern int on_launch(int, char **);
+extern int cyg_app(int (*on_launch)(int, char **), HINSTANCE me, LPSTR cmd_line, int show0);
+
+int main()
 {
-  extern int on_launch(int, char **);
-  extern int cyg_app(int (*on_launch)(int, char **),
-                     HINSTANCE me, LPSTR cmd_line, int show0);
+  HINSTANCE me = GetModuleHandle(0);
+  /* Command string retrieved by GetCommandLineA() includes the
+     executable name at the beginning (but not the absolute path). */
+  LPSTR cmd_line = GetCommandLineA();
+  int show0=0;
   return cyg_app(on_launch, me, cmd_line, show0);
 }

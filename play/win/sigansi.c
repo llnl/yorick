@@ -70,7 +70,7 @@ w_siginit(void)
 # define MY_SIGBUS 0
 #endif
   if (w_sigdbg&16) signal(SIGILL, &sig_any);
-#ifdef SIGBUS
+#ifdef SIGPIPE
   if (w_sigdbg&32) signal(SIGPIPE, &sig_any);  /* not ANSI C */
 # define MY_SIGPIPE SIGPIPE
 #else

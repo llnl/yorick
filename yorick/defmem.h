@@ -47,7 +47,7 @@ struct MemryBlock {
 };
 
 PLUG_API void *NextUnit(MemryBlock *block);       /* ptr= malloc(unitSize) */
-PLUG_API void FreeUnit(MemryBlock *block, void *ptr);         /* free(ptr) */
+PLUG_API void y_FreeUnit(MemryBlock *block, void *ptr);       /* free(ptr) */
 PLUG_API void FreeAllUnits(MemryBlock *block);
 
 #endif

@@ -39,7 +39,7 @@ PLUG_API long p_asmall;
 
 /* define this to get control when mm functions fail
  * -- if it returns, must return 0 */
-PLUG_API void *(*p_mmfail)(unsigned long n);
+PLUG_API void *(*p_mmfail)(size_t n);
 
 /* temporary space */
 #define P_WKSIZ 2048

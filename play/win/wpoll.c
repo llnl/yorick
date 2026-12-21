@@ -42,7 +42,7 @@ static struct w_prepoll_item {
 void
 w_initialize(HINSTANCE i, HWND w, void (*wquit)(void),
              int (*wstdinit)(void(**)(char*,long), void(**)(char*,long)),
-             HWND (*wparent)(int, int, char *, int))
+             HWND (*wparent)(int, int, const char *, int))
 {
   w_app_instance = i;
   w_main_window = w;

@@ -500,7 +500,16 @@ void PrintSI(Operand *op) { PrintRaw= PrintRawSI; PrintArray(op); }
 #define DEFAULT_FLOAT "%g"
 #define DEFAULT_DOUBLE "%g"
 #define DEFAULT_COMPLEX "%g%+gi"
-#define DEFAULT_POINTER "%p"
+#if !defined(_WIN32)
+#define DEFAULT_POINTER "%p"    /* not windows */
+#else
+/* windows default for %p is not hex-formatted as it is on posix */
+#if defined(_WIN64)
+#define DEFAULT_POINTER "0x%llx" /* windows 64-bit */
+#else
+#define DEFAULT_POINTER "0x%lx"  /* windows 32-bit */
+#endif
+#endif
 
 static char *typeDefault[8]= {
   DEFAULT_CHAR, DEFAULT_SHORT, DEFAULT_INT, DEFAULT_LONG,

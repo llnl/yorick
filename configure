@@ -30,6 +30,12 @@ if test -z "$CC" && make echocc >/dev/null 2>&1; then
 else
   default_cc=no
 fi
+if [ $default_cc = "yes" ]; then
+    machine=$(cc -dumpmachine 2> /dev/null);
+else
+    machine=$($CC -dumpmachine 2> /dev/null);
+fi
+[ x"${machine}" = x ] && machine=unknown
 if test -z "$RANLIB" && make echorl >/dev/null 2>&1; then
   RANLIB=`cat cfg.tmp`
 fi
@@ -157,8 +163,12 @@ YWIN_LIB=
 YWIN_DEF=
 EXE_SFX=
 win32=no
+ostype=posix
+
+#------------------------------------------------------------------------
+# See if we are compiling a native windows version (MINGW)
 cat >cfg.c <<EOF
-#if defined(_WIN32) || defined(__CYGWIN__)
+#if defined(_WIN32) || defined(__MINGW32__)
 #include <windows.h>
 int main(int argc, char *argv[]) { return 0; }
 #else
@@ -166,15 +176,25 @@ int main(int argc, char *argv[]) { return 0; }
 #endif
 EOF
 if $CC $CFLAGS -o cfg cfg.c $LDFLAGS >cfg.01a 2>&1; then
+  ostype=windows
+  PLAY_DIRS=win
   PLAY_INCS=-I../win
   PLAY_CFG=../win
   Y_MAIN_C=win/cygmain.c
   YWIN_LIB=yorapi.def
   YWIN_DEF='$(PKG_DEF)'
+  EXE_SFX=.exe
+  MATHLIB=-lm
   win32=yes
-  if test "$default_cc" = yes; then
-    CC=gcc
-  fi
+#  if test "$default_cc" = yes; then
+#    CC=gcc
+#  fi
+else
+  rm -f cfg.01a
+
+#------------------------------------------------------------------------
+# See if we are compiling with the CYGWIN compiler; uses the UNIX/X11 play
+# configuration  
   cat >cfg.c <<EOF
 #ifdef __CYGWIN__
 int main(int argc, char *argv[]) { return 0; }
@@ -184,25 +204,17 @@ int main(int argc, char *argv[]) { return 0; }
 EOF
   if $CC $CFLAGS -o cfg cfg.c $LDFLAGS >cfg.01a 2>&1; then
     win32=cygwin
+    USEUNIX=yes
+    YWIN_LIB=yorapi.def
+    YWIN_DEF='$(PKG_DEF)'
+    EXE_SFX=.exe
+    export FPU_IGNORE=yes
+    MATHLIB=-lm
   else
     rm -f cfg.01a
   fi
-  if test -z "$USEUNIX"; then
-    if test "$win32" = cygwin; then
-      cat >cfg.c <<EOF
-int main(int argc, char *argv[]) { return 0; }
-EOF
-      if $CC -mno-cygwin $CFLAGS -o cfg cfg.c $LDFLAGS >cfg.01a 2>&1; then
-        CC="$CC -mno-cygwin"
-      else
-        rm -f cfg.01a
-      fi
-    fi
-    PLAY_DIRS=win
-    EXE_SFX=.exe
-  fi
-else
-  rm -f cfg.01a
+#------------------------------------------------------------------------
+# Not windows and not CYGWIN, some other platform
   os_name=`(uname -s) 2>/dev/null` || os_name=unknown
   case "$os_name" in
     AIX)        # IBM RS/6000 (powerpc) architecture
@@ -218,6 +230,8 @@ else
 fi
 rm -f cfg cfg.exe cfg.c
 
+#------------------------------------------------------------------------
+# Capture configuration parameters
 echo "PLAY_DIRS=$PLAY_DIRS" >>Make.cfg
 echo "PLAY_INCS=$PLAY_INCS" >>Make.cfg
 echo "PLAY_CFG=$PLAY_CFG" >>Make.cfg
@@ -229,6 +243,16 @@ echo "CC=$CC" >>Make.cfg
 echo "Y_CFLAGS=$CFLAGS" >>Make.cfg
 echo "Y_LDFLAGS=$LDFLAGS" >>Make.cfg
 echo "COPT_DEFAULT=$COPT" >>Make.cfg
+echo "Y_PLATFORM=${machine}" >> Make.cfg
+echo "Y_OSTYPE=${ostype}" >> Make.cfg
+
+# platform description strings: put them in play/yplatform.h
+echo "#ifndef Y_PLATFORM" > play/yplatform.h
+echo "#define Y_PLATFORM \"${machine}\" " >> play/yplatform.h
+echo "#endif" >> play/yplatform.h
+echo "#ifndef Y_OSTYPE" >> play/yplatform.h
+echo "#define Y_OSTYPE \"${ostype}\" " >> play/yplatform.h
+echo "#endif" >> play/yplatform.h
 
 #------------------------------------------------------------------------
 # check alternate libm for Alpha Linux (see play/unix/README.fpu)
@@ -245,11 +269,12 @@ int main(int argc, char *argv[])
   return exp(-720.) > 1.0;  /* typically an IEEE denormal */
 }
 EOF
-  if $CC $CFLAGS -o cfg cfg.c $LDFLAGS $MATHLIB >cfg.00f 2>&1; then
+  # Force the compiler to call exp in libm
+  if $CC -fno-builtin $CFLAGS -o cfg cfg.c $LDFLAGS $MATHLIB >cfg.00f 2>&1; then
     if ./cfg >cfg.00g 2>&1; then
       :
     else
-      if $CC $CFLAGS -o cfg cfg.c $LDFLAGS -lcpml >cfg.00h 2>&1; then
+      if $CC -fno-builtin $CFLAGS -o cfg cfg.c $LDFLAGS -lcpml >cfg.00h 2>&1; then
         MATHLIB="-lcpml"
         echo "WARNING - using -lcpml instead of -lm"
       else

@@ -1,4 +1,4 @@
-		   Building Yorick under MS Windows
+                  Building Yorick under MS Windows
 		   --------------------------------
 
 These notes explain how to build yorick with the MSVC++ programming
@@ -400,3 +400,23 @@ RESOURCES
         choices
   (2) find out whether setting "environment variables" and other user
       customizations by this mechanism is plausible
+
+--------------------------------------------------------------------------
+Updates by PMC July 2026
+--------------------------------------------------------------------------
+
+The updated Visual Studio project/solution files will build both a
+console version of yorick based on the cygmain/cygapp startup files
+and a windows subsystem version using the mfcmain/mfcapp files. The
+console is named "yorick.exe" and the windows subsystem version is
+named "yorickw.exe".  Running yorickw with NO_MDI=1 environment
+variable suppresses the MDI window as described above.
+
+The solution files have been updated to place the executables in
+sibling directories Win32-Release/, Win32-Debug/, x64-Release/ or
+x64-Debug/.  The build dependent intermediate files appear in the
+win/Win32/ and win/x64/ subdirectories.  An option provided in the
+win/build-yorick.cmd will create a relocatable installation in the
+relocate/ subdirectory, similar to the make install command on POSIX
+or MSYS2.  make distclean will remove all of the build-dependent
+subdirectories.
